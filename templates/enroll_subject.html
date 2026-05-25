@@ -1,0 +1,139 @@
+{% extends "student_base.html" %}
+
+{% block title %}Enroll in Subject{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Enroll in Subject</h1>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-book me-2"></i>Subject Enrollment
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <form method="POST" class="needs-validation" novalidate>
+                    <div class="mb-4">
+                        <label for="subject_id" class="form-label fw-bold">Select Subject:</label>
+                        <select id="subject_id" name="subject_id" class="form-select" required>
+                            <option value="" selected disabled>-- Choose a subject --</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.subject_name }} ({{ subject.subject_code }})</option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">
+                            Please select a subject.
+                        </div>
+                        <div class="form-text text-muted">
+                            Select the subject you want to enroll in. Once enrolled, your attendance will be tracked for this subject.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check-circle me-2"></i>Enroll
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card bg-light h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Enrollment Information</h5>
+                        <p>By enrolling in a subject, you will:</p>
+                        <ul>
+                            <li>Be added to the subject's attendance roster</li>
+                            <li>Be able to view your attendance records for the subject</li>
+                            <li>Receive notifications about classes</li>
+                            <li>Have access to subject-specific resources</li>
+                        </ul>
+                        <p class="mb-0 text-muted fst-italic">
+                            Note: You must have your face registered in the system to be automatically recognized during attendance.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if enrolled_subjects %}
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="fas fa-clipboard-list me-2"></i>Your Enrolled Subjects
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Subject Code</th>
+                        <th>Subject Name</th>
+                        <th>Instructor</th>
+                        <th>Attendance Rate</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in enrolled_subjects %}
+                        <tr>
+                            <td>{{ subject.subject_code }}</td>
+                            <td>{{ subject.subject_name }}</td>
+                            <td>{{ subject.instructor }}</td>
+                            <td>
+                                {% if subject.attendance_rate is defined %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar {% if subject.attendance_rate >= 75 %}bg-success{% elif subject.attendance_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                             role="progressbar" style="width: {{ subject.attendance_rate }}%;" 
+                                             aria-valuenow="{{ subject.attendance_rate }}" aria-valuemin="0" aria-valuemax="100">
+                                            {{ subject.attendance_rate }}%
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <span class="badge bg-secondary">No classes yet</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_subject_attendance', subject_id=subject.id) }}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('unenroll_subject', subject_id=subject.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to unenroll from this subject?');">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        
+        // Fetch all forms we want to apply validation to
+        const forms = document.querySelectorAll('.needs-validation');
+        
+        // Loop over them and prevent submission if validation fails
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+{% endblock %}

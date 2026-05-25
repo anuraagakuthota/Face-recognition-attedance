@@ -1,0 +1,83 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Add Student{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Add Student</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-plus me-2"></i>Student Information
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="enrollment" class="form-label">Enrollment Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                            <input type="text" class="form-control" id="enrollment" name="enrollment" required 
+                                placeholder="Enter student enrollment number">
+                        </div>
+                        <small class="text-muted">Unique identifier for the student</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Student Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control" id="name" name="name" required 
+                                placeholder="Enter student full name">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="user_id" class="form-label">Assign User Account</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-link"></i></span>
+                            <select id="user_id" name="user_id" class="form-select">
+                                <option value="">None (No user account)</option>
+                                {% for user in users %}
+                                    <option value="{{ user.id }}">{{ user.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <small class="text-muted">Link this student to an existing user account (optional)</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Add Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i>Help & Information
+            </div>
+            <div class="card-body">
+                <h5>Adding a New Student</h5>
+                <p>Complete the form to add a new student to the system. Here's what you need to know:</p>
+                
+                <ul class="mb-0">
+                    <li><strong>Enrollment Number:</strong> A unique identifier for the student (e.g., college ID)</li>
+                    <li><strong>Student Name:</strong> The full name of the student</li>
+                    <li><strong>User Account:</strong> Optional - link to an existing user account to enable login access</li>
+                </ul>
+                
+                <hr>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-lightbulb me-2"></i> <strong>Tip:</strong> After adding a student, you can register their face for attendance tracking from the Students management page.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,324 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+    
+    .quick-link {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border-radius: 10px;
+        transition: all 0.3s;
+        text-decoration: none;
+        color: var(--dark-color);
+        background-color: white;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .quick-link:hover {
+        background-color: #f8f9fa;
+        transform: translateX(5px);
+        color: var(--primary-color);
+    }
+    
+    .quick-link i {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+        color: var(--primary-color);
+        width: 40px;
+        text-align: center;
+    }
+    
+    .activity-item {
+        border-left: 2px solid #dee2e6;
+        padding-left: 1.5rem;
+        position: relative;
+        padding-bottom: 1.5rem;
+    }
+    
+    .activity-item:last-child {
+        padding-bottom: 0;
+    }
+    
+    .activity-item:before {
+        content: "";
+        position: absolute;
+        left: -8px;
+        top: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background-color: white;
+        border: 2px solid var(--primary-color);
+    }
+    
+    .welcome-card {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-card card mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-1">Welcome back</h2>
+                <p class="mb-0">Here's what's happening in your attendance system today.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="mb-1">{{ current_date }}</div>
+                <div>{{ current_time }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Stats Cards -->
+    <div class="col-md-8">
+        <h3 class="mb-4">System Overview</h3>
+        <div class="row">
+            <div class="col-md-6 col-xl-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center text-primary">
+                                <i class="fas fa-users stat-icon"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="card-title mb-0">Users</h5>
+                                <h2 class="mt-2 mb-0">{{ user_count }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('manage_users') }}" class="text-decoration-none">
+                            <small>View Details <i class="fas fa-arrow-right ms-1"></i></small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-xl-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center text-success">
+                                <i class="fas fa-user-graduate stat-icon"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="card-title mb-0">Students</h5>
+                                <h2 class="mt-2 mb-0">{{ student_count }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('students') }}" class="text-decoration-none">
+                            <small>View Details <i class="fas fa-arrow-right ms-1"></i></small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-xl-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center text-info">
+                                <i class="fas fa-book stat-icon"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="card-title mb-0">Subjects</h5>
+                                <h2 class="mt-2 mb-0">{{ subject_count }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('manage_subjects') }}" class="text-decoration-none">
+                            <small>View Details <i class="fas fa-arrow-right ms-1"></i></small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-xl-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center text-warning">
+                                <i class="fas fa-file-alt stat-icon"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="card-title mb-0">Resources</h5>
+                                <h2 class="mt-2 mb-0">{{ resource_count }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('resources') }}" class="text-decoration-none">
+                            <small>View Details <i class="fas fa-arrow-right ms-1"></i></small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Summary Card -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-chart-bar me-2"></i>Attendance Summary
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <canvas id="attendanceChart" height="250"></canvas>
+                    </div>
+                    <div class="col-md-4">
+                        <h5 class="text-center mb-3">Recent Attendance</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>Today's Attendance</div>
+                            <div><span class="badge bg-success">{{ today_attendance|default('0') }}</span></div>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>Yesterday</div>
+                            <div><span class="badge bg-primary">{{ yesterday_attendance|default('0') }}</span></div>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>This Week</div>
+                            <div><span class="badge bg-info">{{ weekly_attendance|default('0') }}</span></div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <div>This Month</div>
+                            <div><span class="badge bg-warning">{{ monthly_attendance|default('0') }}</span></div>
+                        </div>
+                        <hr>
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('view_attendance') }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-external-link-alt me-1"></i>View Full Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Links and Activity -->
+    <div class="col-md-4">
+        <h3 class="mb-4">Quick Actions</h3>
+        
+        <a href="{{ url_for('add_student') }}" class="quick-link">
+            <i class="fas fa-user-plus"></i>
+            <div>
+                <div><strong>Add Student</strong></div>
+                <small class="text-muted">Register a new student</small>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('train_model_route') }}" class="quick-link">
+            <i class="fas fa-brain"></i>
+            <div>
+                <div><strong>Train Model</strong></div>
+                <small class="text-muted">Update face recognition model</small>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('add_resource') }}" class="quick-link">
+            <i class="fas fa-file-upload"></i>
+            <div>
+                <div><strong>Add Resource</strong></div>
+                <small class="text-muted">Upload new materials</small>
+            </div>
+        </a>
+        
+        <h3 class="mb-4 mt-5">Recent Activity</h3>
+        <div class="card">
+            <div class="card-body">
+                <div class="activity-item">
+                    <small class="text-muted">Today, 10:32 AM</small>
+                    <div>Attendance session started for Subject CS101</div>
+                </div>
+                <div class="activity-item">
+                    <small class="text-muted">Yesterday, 4:15 PM</small>
+                    <div>New resource added: "Lecture Notes - Week 5"</div>
+                </div>
+                <div class="activity-item">
+                    <small class="text-muted">Yesterday, 11:05 AM</small>
+                    <div>Face recognition model trained successfully</div>
+                </div>
+                <div class="activity-item">
+                    <small class="text-muted">May 01, 2:30 PM</small>
+                    <div>New student registered: John Smith</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+    // Sample data - you should replace this with actual data from your backend
+    const attendanceData = {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Attendance',
+            data: [65, 59, 80, 81, 56, 40, 30],
+            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+            borderColor: 'rgba(52, 152, 219, 1)',
+            borderWidth: 2,
+            tension: 0.4
+        }]
+    };
+
+    // Create the chart
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    const attendanceChart = new Chart(ctx, {
+        type: 'line',
+        data: attendanceData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        display: true,
+                        drawBorder: false
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

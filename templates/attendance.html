@@ -1,0 +1,134 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Take Attendance{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Take Attendance</h1>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-clipboard-check me-2"></i>Select Subject for Attendance
+    </div>
+    <div class="card-body">
+        <form method="POST" class="needs-validation" novalidate>
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label for="subject" class="form-label fw-bold">Select Subject:</label>
+                        <select id="subject" name="subject" class="form-select" required>
+                            <option value="" selected disabled>-- Choose a subject --</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.subject_code }}">{{ subject.subject_name }} ({{ subject.subject_code }})</option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">
+                            Please select a subject.
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="class_date" class="form-label fw-bold">Class Date:</label>
+                        <input type="date" id="class_date" name="class_date" class="form-control" value="{{ today }}" required>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="use_facial_recognition" name="use_facial_recognition" value="1" checked>
+                            <label class="form-check-label" for="use_facial_recognition">
+                                Use facial recognition
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Information</h5>
+                            <p>Select a subject to take attendance for. You can choose today's date or set a different date if needed.</p>
+                            <p>With facial recognition enabled, the system will automatically identify students. Otherwise, you'll need to manually mark attendance.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-play me-2"></i>Start Attendance
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if recent_sessions %}
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="fas fa-history me-2"></i>Recent Attendance Sessions
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Students Present</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in recent_sessions %}
+                    <tr>
+                        <td>{{ session.subject_name }}</td>
+                        <td>{{ session.date }}</td>
+                        <td>{{ session.present_count }}/{{ session.total_count }}</td>
+                        <td>
+                            <a href="{{ url_for('view_attendance_session', session_id=session.id) }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('edit_attendance_session', session_id=session.id) }}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        
+        // Fetch all forms we want to apply validation to
+        const forms = document.querySelectorAll('.needs-validation');
+        
+        // Loop over them and prevent submission if validation fails
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+        
+        // Set default date to today
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!document.getElementById('class_date').value) {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('class_date').value = today;
+            }
+        });
+    })();
+</script>
+{% endblock %}

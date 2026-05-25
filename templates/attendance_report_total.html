@@ -1,0 +1,399 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Total Attendance Report - {{ subject_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+<style>
+    .subject-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .subject-header::after {
+        content: "";
+        position: absolute;
+        right: -20px;
+        bottom: -20px;
+        width: 180px;
+        height: 180px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .attendance-badge {
+        font-size: 0.8rem;
+        padding: 0.35rem 0.65rem;
+        border-radius: 30px;
+    }
+    
+    .attendance-excellent {
+        background-color: rgba(46, 204, 113, 0.2);
+        color: #27ae60;
+    }
+    
+    .attendance-good {
+        background-color: rgba(52, 152, 219, 0.2);
+        color: #2980b9;
+    }
+    
+    .attendance-average {
+        background-color: rgba(241, 196, 15, 0.2);
+        color: #f39c12;
+    }
+    
+    .attendance-poor {
+        background-color: rgba(231, 76, 60, 0.2);
+        color: #c0392b;
+    }
+    
+    .stats-card {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        transition: all 0.3s;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .progress {
+        height: 8px;
+        border-radius: 4px;
+    }
+    
+    .progress-sm {
+        height: 4px;
+    }
+    
+    .table-container {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        padding: 1.5rem;
+    }
+    
+    #attendanceTable th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+    
+    .export-btn {
+        border-radius: 30px;
+    }
+    
+    .table-actions i {
+        cursor: pointer;
+        color: var(--dark-color);
+        transition: all 0.2s;
+    }
+    
+    .table-actions i:hover {
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Subject Header Section -->
+<div class="subject-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="mb-0">{{ subject_name }}</h1>
+            <p class="mb-0 opacity-75">Subject Code: {{ subject_code }}</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="btn-group">
+                <button class="btn btn-light export-btn" onclick="exportToPDF()">
+                    <i class="fas fa-file-pdf me-2"></i>Export PDF
+                </button>
+                <button class="btn btn-light export-btn" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel me-2"></i>Export Excel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-sm-6 col-md-3 mb-3 mb-md-0">
+        <div class="stats-card card h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Total Classes</h6>
+                <h3 class="mb-0">{{ total_classes|default('0') }}</h3>
+                <div class="mt-2">
+                    <small class="text-muted">Academic session {{ academic_year|default('2024-2025') }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-sm-6 col-md-3 mb-3 mb-md-0">
+        <div class="stats-card card h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Class Strength</h6>
+                <h3 class="mb-0">{{ attendance_data|length }}</h3>
+                <div class="mt-2">
+                    <small class="text-muted">Enrolled students</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-sm-6 col-md-3 mb-3 mb-md-0">
+        <div class="stats-card card h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Average Attendance</h6>
+                <h3 class="mb-0">{{ average_percentage|default('0') }}%</h3>
+                <div class="progress mt-2">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ average_percentage|default('0') }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-sm-6 col-md-3">
+        <div class="stats-card card h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Last Class</h6>
+                <h3 class="mb-0">{{ last_class_date|default('N/A') }}</h3>
+                <div class="mt-2">
+                    <small class="text-muted">{{ last_class_attendance|default('0') }} students present</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Table -->
+<div class="table-container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">Student Attendance Records</h3>
+        <div class="form-group">
+            <select class="form-select form-select-sm" id="attendanceFilter">
+                <option value="all">All Students</option>
+                <option value="above75">Above 75%</option>
+                <option value="below75">Below 75%</option>
+                <option value="below50">Below 50%</option>
+            </select>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover" id="attendanceTable">
+            <thead>
+                <tr>
+                    <th>Enrollment</th>
+                    <th>Student Name</th>
+                    <th>Total Classes</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Attendance</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in attendance_data %}
+                <tr>
+                    <td>{{ data.enrollment }}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-initials bg-light rounded-circle me-2 text-center" style="width: 32px; height: 32px; line-height: 32px;">
+                                {{ data.name[:1] }}
+                            </div>
+                            {{ data.name }}
+                        </div>
+                    </td>
+                    <td>{{ data.total_classes }}</td>
+                    <td>{{ data.present_count }}</td>
+                    <td>{{ data.total_classes - data.present_count }}</td>
+                    <td class="align-middle">
+                        <div class="d-flex align-items-center">
+                            <div class="progress flex-grow-1 me-2">
+                                {% if data.attendance_percentage >= 75 %}
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ data.attendance_percentage }}%"></div>
+                                {% elif data.attendance_percentage >= 60 %}
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ data.attendance_percentage }}%"></div>
+                                {% elif data.attendance_percentage >= 40 %}
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: {{ data.attendance_percentage }}%"></div>
+                                {% else %}
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: {{ data.attendance_percentage }}%"></div>
+                                {% endif %}
+                            </div>
+                            <span>{{ data.attendance_percentage }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if data.attendance_percentage >= 75 %}
+                            <span class="attendance-badge attendance-excellent">Excellent</span>
+                        {% elif data.attendance_percentage >= 60 %}
+                            <span class="attendance-badge attendance-good">Good</span>
+                        {% elif data.attendance_percentage >= 40 %}
+                            <span class="attendance-badge attendance-average">Average</span>
+                        {% else %}
+                            <span class="attendance-badge attendance-poor">Poor</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center table-actions">
+                        <i class="fas fa-user-edit me-2" title="Edit Student"></i>
+                        <i class="fas fa-envelope me-2" title="Send Notification"></i>
+                        <i class="fas fa-chart-line" title="View Details"></i>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Attendance Distribution Chart -->
+<div class="row mt-4">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie me-2"></i>Attendance Distribution
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceDistribution" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line me-2"></i>Attendance Trends
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceTrend" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+    // Initialize DataTable
+    $(document).ready(function() {
+        var table = $('#attendanceTable').DataTable({
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "searching": true,
+            "pageLength": 10,
+            "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]]
+        });
+        
+        // Attendance filter
+        $('#attendanceFilter').on('change', function() {
+            var value = $(this).val();
+            
+            table.column(5).search('').draw();
+            
+            if (value === 'above75') {
+                table.column(5).search('75%|8|9').draw();
+            } else if (value === 'below75') {
+                table.column(5).search('^(?:(?!75|8|9).)*$', true).draw();
+            } else if (value === 'below50') {
+                table.column(5).search('^(?:(?!5|6|7|8|9).)*$', true).draw();
+            }
+        });
+    });
+    
+    // Sample data for charts - replace with actual data
+    const attendanceData = {
+        excellent: {{ attendance_data|selectattr('attendance_percentage', '>=', 75)|list|length }},
+        good: {{ attendance_data|selectattr('attendance_percentage', '>=', 60)|selectattr('attendance_percentage', '<', 75)|list|length }},
+        average: {{ attendance_data|selectattr('attendance_percentage', '>=', 40)|selectattr('attendance_percentage', '<', 60)|list|length }},
+        poor: {{ attendance_data|selectattr('attendance_percentage', '<', 40)|list|length }}
+    };
+    
+    // Attendance Distribution Chart
+    const distributionCtx = document.getElementById('attendanceDistribution').getContext('2d');
+    const distributionChart = new Chart(distributionCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Excellent (>75%)', 'Good (60-75%)', 'Average (40-60%)', 'Poor (<40%)'],
+            datasets: [{
+                data: [attendanceData.excellent, attendanceData.good, attendanceData.average, attendanceData.poor],
+                backgroundColor: ['#2ecc71', '#3498db', '#f1c40f', '#e74c3c'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            cutout: '65%'
+        }
+    });
+    
+    // Attendance Trend Chart - sample data
+    const trendCtx = document.getElementById('attendanceTrend').getContext('2d');
+    const trendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'],
+            datasets: [{
+                label: 'Average Attendance',
+                data: [82, 79, 75, 81, 76, 85, 78],
+                borderColor: '#3498db',
+                tension: 0.3,
+                fill: true,
+                backgroundColor: 'rgba(52, 152, 219, 0.1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    min: 40,
+                    max: 100,
+                    ticks: {
+                        stepSize: 10
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+    
+    // Export functions
+    function exportToPDF() {
+        alert('PDF export functionality would be implemented here');
+        // Actual implementation would use jsPDF to generate PDF
+    }
+    
+    function exportToExcel() {
+        alert('Excel export functionality would be implemented here');
+        // Actual implementation would use SheetJS to generate Excel file
+    }
+</script>
+{% endblock %}

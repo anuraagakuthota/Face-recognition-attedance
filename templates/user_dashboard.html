@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    {% extends "student_base.html" %}
+
+    {% block content %}
+    <div class="container mx-auto p-6">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-8">User Dashboard</h1>
+
+        <!-- Enrolled Subjects Section -->
+        <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Enrolled Subjects</h2>
+            {% if enrollments %}
+                <ul class="space-y-3">
+                    {% for enrollment in enrollments %}
+                        <li class="text-gray-700">{{ enrollment.subject_name }} ({{ enrollment.subject_code }}) - Enrolled on {{ enrollment.enrollment_date }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-gray-600">No subjects enrolled yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Attendance Stats Section -->
+        <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Attendance Stats</h2>
+            {% if attendance_stats %}
+                <ul class="space-y-3">
+                    {% for stat in attendance_stats %}
+                        <li class="text-gray-700">{{ stat.subject_name }}: {{ stat.attendance }}%</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-gray-600">No attendance stats available.</p>
+            {% endif %}
+        </div>
+
+        <!-- Actions Section -->
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="{{ url_for('enroll_subject') }}"
+               class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Enroll in Subject
+            </a>
+            <a href="{{ url_for('resources') }}"
+               class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                View Resources
+            </a>
+            <a href="{{ url_for('user_attendance') }}"
+               class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                View My Attendance
+            </a>
+            <a href="{{ url_for('logout') }}"
+               class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                Logout
+            </a>
+        </div>
+    </div>
+    {% endblock %}
+</body>
+</html>

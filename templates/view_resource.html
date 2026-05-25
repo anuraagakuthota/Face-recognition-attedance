@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Resource</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    {% extends "student_base.html" %}
+
+    {% block content %}
+    <div class="container mx-auto p-6">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-8">{{ resource.title }}</h1>
+        <div class="max-w-3xl mx-auto bg-white shadow-md rounded-lg p-6">
+            <div class="space-y-4">
+                <p class="text-lg text-gray-700"><strong>Subject:</strong> {{ resource.subject_name }}</p>
+                <p class="text-lg text-gray-700"><strong>Description:</strong> {{ resource.description }}</p>
+                <p class="text-lg text-gray-700"><strong>Created By:</strong> {{ resource.created_by }}</p>
+                <p class="text-lg text-gray-700"><strong>Created At:</strong> {{ resource.created_at }}</p>
+            </div>
+            {% if resource.file_path %}
+                <div class="mt-6">
+                    <a href="{{ url_for('download_resource', resource_id=resource.id) }}"
+                       class="inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Download File
+                    </a>
+                </div>
+                {% if file_extension in ['.jpg', '.jpeg', '.png', '.gif'] %}
+                    <div class="mt-6">
+                        <img src="{{ url_for('static', filename=resource.file_path) }}" alt="Resource Image"
+                             class="w-full h-auto rounded-md max-w-2xl mx-auto">
+                    </div>
+                {% elif file_extension == '.pdf' %}
+                    <div class="mt-6">
+                        <embed src="{{ url_for('static', filename=resource.file_path) }}" type="application/pdf"
+                               class="w-full h-[600px] rounded-md">
+                    </div>
+                {% else %}
+                    <p class="mt-6 text-gray-600">File type not supported for preview.</p>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endblock %}
+</body>
+</html>
